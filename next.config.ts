@@ -11,6 +11,10 @@ const nextConfig: NextConfig = {
         protocol: "https",
         hostname: "mytest0274.s3.eu-north-1.amazonaws.com",
       },
+      {
+        protocol: "https",
+        hostname: "res.cloudinary.com",
+      },
     ],
   },
 
@@ -28,7 +32,7 @@ const nextConfig: NextConfig = {
     return [
       {
         source: "/api/:path*",
-        destination: "https://api.silaigo.com/:path*",
+        destination: "https://silaigo-api.fly.dev/:path*",
       },
       {
         source: "/kurti",

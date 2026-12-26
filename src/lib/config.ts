@@ -59,7 +59,7 @@ const readEnv = (name: string, value: string | undefined): string => {
  *
  * Vercel rewrites those requests to:
  *
- *   https://api.silaigo.com/...
+ *   https://silaigo-api.fly.dev/...
  */
 export const API_URL = readEnv(
   "NEXT_PUBLIC_API_URL",
