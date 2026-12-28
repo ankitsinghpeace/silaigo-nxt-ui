@@ -48,6 +48,9 @@ const CategoriesEditor: React.FC<CategoriesEditorProps> = ({
   const [currentCategory, setCurrentCategory] = useState<Category | null>(null);
   const [action, setAction] = useState<Action>(Action.NONE);
   const [imagePickerOpen, setImagePickerOpen] = useState(false);
+  const [activeImageField, setActiveImageField] = useState<
+    "imageUrl" | "coverImageUrl" | "mImageUrl"
+  >("imageUrl");
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
   const [styleModalOpen, setStyleModalOpen] = useState(false);
   const [addLabel, setAddLabel] = useState(false);
@@ -177,32 +180,20 @@ const CategoriesEditor: React.FC<CategoriesEditorProps> = ({
     setDeleteConfirmOpen(true);
   };
 
-  const handleImageEdit = () => {
+  const openImagePicker = (
+    field: "imageUrl" | "coverImageUrl" | "mImageUrl",
+  ) => {
     if (!currentCategory) return;
+    setActiveImageField(field);
     setImagePickerOpen(true);
   };
 
   const handleImageSelect = (url: string) => {
     if (!currentCategory) return;
-    setCurrentCategory({ ...currentCategory, imageUrl: url });
+    setCurrentCategory({ ...currentCategory, [activeImageField]: url });
     setCategories(
       categories.map((c) =>
-        c.id === currentCategory.id ? { ...c, imageUrl: url } : c,
-      ),
-    );
-  };
-
-  const handleCoverImageEdit = () => {
-    if (!currentCategory) return;
-    setImagePickerOpen(true);
-  };
-
-  const handleCoverImageSelect = (url: string) => {
-    if (!currentCategory) return;
-    setCurrentCategory({ ...currentCategory, coverImageUrl: url });
-    setCategories(
-      categories.map((c) =>
-        c.id === currentCategory.id ? { ...c, coverImageUrl: url } : c,
+        c.id === currentCategory.id ? { ...c, [activeImageField]: url } : c,
       ),
     );
   };
@@ -378,7 +369,7 @@ const CategoriesEditor: React.FC<CategoriesEditorProps> = ({
                       <Button
                         className="w-full mb-3 mt-4"
                         variant="outline"
-                        onClick={handleImageEdit}
+                        onClick={() => openImagePicker("imageUrl")}
                         size="sm"
                         disabled={!inventoryPermission.edit}
                       >
@@ -389,11 +380,22 @@ const CategoriesEditor: React.FC<CategoriesEditorProps> = ({
                       <Button
                         className="w-full mb-3"
                         variant="outline"
-                        onClick={handleCoverImageEdit}
+                        onClick={() => openImagePicker("coverImageUrl")}
                         size="sm"
                         disabled={!inventoryPermission.edit}
                       >
                         Edit Cover Image
+                      </Button>
+
+                      {/* Mobile Image Edit */}
+                      <Button
+                        className="w-full mb-3"
+                        variant="outline"
+                        onClick={() => openImagePicker("mImageUrl")}
+                        size="sm"
+                        disabled={!inventoryPermission.edit}
+                      >
+                        Edit Mobile Image
                       </Button>
 
                       {/* Cover Image Preview */}
@@ -401,6 +403,15 @@ const CategoriesEditor: React.FC<CategoriesEditorProps> = ({
                         <ImagePreview
                           src={currentCategory.coverImageUrl}
                           alt="Cover Image"
+                          className="max-h-[200px] w-full rounded-md object-contain mb-4"
+                        />
+                      )}
+
+                      {/* Mobile Image Preview */}
+                      {currentCategory.mImageUrl && (
+                        <ImagePreview
+                          src={currentCategory.mImageUrl}
+                          alt="Mobile Image"
                           className="max-h-[200px] w-full rounded-md object-contain mb-4"
                         />
                       )}
