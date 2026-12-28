@@ -10,17 +10,26 @@ import RibbonLabel from "./RibbonLabel";
 import { getCategorySlug } from "@/lib/category-helpers";
 
 interface CategorySectionProps {
-
   onReady?: (categories: Category[]) => void;
+  audience?: "women" | "men" | "unisex";
+  title?: string;
+  subtitle?: string;
+  sectionId?: string;
 }
 
-const CategorySection: React.FC<CategorySectionProps> = ({ onReady }) => {
+const CategorySection: React.FC<CategorySectionProps> = ({
+  onReady,
+  audience = "women",
+  title = "Must-Have Categories",
+  subtitle = "Explore our exclusive collection of handcrafted pieces, designed with elegance.",
+  sectionId = "categories",
+}) => {
   const [categories, setCategories] = useState<Category[] | null>(null);
 
   useEffect(() => {
     const loadCategories = async () => {
       try {
-        const data = await fetchAllCategories();
+        const data = await fetchAllCategories(audience);
         setCategories(data);
         if (onReady) {
           onReady(data);
@@ -30,21 +39,20 @@ const CategorySection: React.FC<CategorySectionProps> = ({ onReady }) => {
       }
     };
     loadCategories();
-  }, [onReady]);
+  }, [onReady, audience]);
 
   if (!categories) return null;
 
   return (
-    <section id="categories" className="w-full py-5 bg-transparent">
+    <section id={sectionId} className="w-full py-5 bg-transparent">
       <div className="mx-auto w-full px-4 sm:px-6 lg:px-10">
         {/* Section Header */}
         <div className="text-center mb-6 sm:mb-8">
           <h2 className="text-lg sm:text-xl md:text-2xl font-bold">
-            Must-Have Categories
+            {title}
           </h2>
           <p className="text-xs sm:text-sm md:text-base text-gray-600 mt-1 sm:mt-2">
-            Explore our exclusive collection of handcrafted pieces, designed
-            with elegance.
+            {subtitle}
           </p>
         </div>
 

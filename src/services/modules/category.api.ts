@@ -1,7 +1,10 @@
 import { apiFetch } from "@/hooks/interceptor";
 
-export const fetchAllCategories = async (): Promise<any> => {
-  const res = await apiFetch<any>(`category`, {
+export const fetchAllCategories = async (
+  audience?: "women" | "men" | "unisex",
+): Promise<any> => {
+  const query = audience ? `?audience=${audience}` : "";
+  const res = await apiFetch<any>(`category${query}`, {
     method: "GET",
     auth: true,
   });

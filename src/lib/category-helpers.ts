@@ -51,6 +51,11 @@ export function resolveCategoryId(idOrSlug: string | number): number {
     .toLowerCase()
     .replace(/[^a-z0-9-]/g, "");
 
+  const menMatch = normalized.match(/^men-(\d+)$/);
+  if (menMatch) {
+    return Number(menMatch[1]);
+  }
+
   if (SLUG_TO_CATEGORY_ID[normalized]) {
     return SLUG_TO_CATEGORY_ID[normalized];
   }
@@ -76,6 +81,10 @@ export function getCategorySlug(category: any): string {
 
   if (category.id && CATEGORY_ID_TO_SLUG[Number(category.id)]) {
     return CATEGORY_ID_TO_SLUG[Number(category.id)];
+  }
+
+  if (category.audience === "men" && category.id) {
+    return `men-${category.id}`;
   }
 
   if (category.name) {

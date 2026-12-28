@@ -1,10 +1,10 @@
 "use client";
 import React from "react";
 import Link from "next/link";
-import { Gift, Heart, Sparkles, ArrowRight } from "lucide-react";
-import { motion } from "framer-motion";
+import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { MetaTagsProvider } from "@/components/MetaTagsProvider";
+import CategorySection from "@/components/CategorySection";
 
 // Curve SVG at top
 const TopCurve = () => (
@@ -21,33 +21,33 @@ const MenPage = () => {
   return (
     <div className="min-h-screen bg-[#f8f8f6] text-gray-800 font-sans">
       <MetaTagsProvider
-        title="Men's Collection | SilaiGo"
-        description="While our men's collection is on the way, explore thoughtful gifting and custom stitching for someone special."
-        keywords="Menswear, Custom Tailoring, Gift Stitching, SilaiGo Men"
+        title="Men's Custom Tailoring & Stitching in Noida | SilaiGo"
+        description="Custom-stitched menswear tailored to your measurements — shirts, trousers, suits and more. Doorstep pickup & 48-hour delivery in Noida, Gaur City and Vasundhara."
+        keywords="Mens tailoring Noida, custom shirts, trouser stitching, men's suits, SilaiGo men"
         canonicalPath="/men"
       />
 
       {/* Hero Section */}
-      <section className="relative bg-gradient-to-b from-[#f8f8f6] to-white pb-20">
+      <section className="relative bg-gradient-to-b from-[#f8f8f6] to-white pb-16">
         <div className="absolute top-0 left-0 w-full">
           <TopCurve />
         </div>
 
-        <div className="container mx-auto px-6 pt-28 md:pt-40 text-center">
+        <div className="container mx-auto px-6 pt-28 md:pt-36 text-center">
           <h1 className="text-4xl md:text-5xl font-serif text-gray-900 mb-4">
-            Coming Soon
+            Men&apos;s Collection
           </h1>
 
           <p className="text-lg md:text-xl text-gray-600 max-w-2xl mx-auto leading-relaxed">
-            While our collection for men is being tailored to perfection, why
-            not surprise someone special — your sister, mother, or partner —
-            with a thoughtful custom piece?
+            Tailored menswear crafted to your exact measurements — clean cuts,
+            premium fabrics, and a perfect fit. Book a pickup and we&apos;ll
+            handle the rest.
           </p>
 
           <div className="mt-8 flex justify-center gap-4 flex-wrap">
             <Button asChild className="rounded-full px-6 py-3 text-base">
               <Link href="/tailoring">
-                Gift a Custom Stitch
+                Start Your Order
                 <ArrowRight className="ml-2 h-4 w-4" />
               </Link>
             </Button>
@@ -56,50 +56,53 @@ const MenPage = () => {
               asChild
               className="rounded-full px-6 py-3 text-base border-gray-300"
             >
-              <Link href="/#categories">Explore Other Collections</Link>
+              <Link href="/#categories">Women&apos;s Collection</Link>
             </Button>
           </div>
         </div>
       </section>
 
-      {/* Gift Suggestions Section */}
-      <section className="py-20 bg-white">
-        <div className="container mx-auto px-6 text-center">
-          <h2 className="text-2xl md:text-3xl font-serif font-medium mb-6">
-            A Gift Worth Wearing
-          </h2>
-          <p className="text-gray-600 mb-12 max-w-2xl mx-auto text-base md:text-lg">
-            Make your loved ones feel truly special — with a handcrafted outfit,
-            tailored just for them.
-          </p>
+      {/* Men's Categories */}
+      <CategorySection
+        audience="men"
+        sectionId="men-categories"
+        title="Shop Men's Styles"
+        subtitle="Explore our menswear categories — every piece custom-stitched to your fit."
+      />
 
+      {/* Process strip */}
+      <section className="py-16 bg-white">
+        <div className="container mx-auto px-6 text-center">
+          <h2 className="text-2xl md:text-3xl font-serif font-medium mb-10">
+            How It Works
+          </h2>
           <div className="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto">
             {[
               {
-                icon: <Gift className="text-pink-500 w-6 h-6" />,
-                title: "Perfect for Gifting",
-                desc: "Custom-stitched clothing is a timeless and thoughtful present.",
+                step: "01",
+                title: "Book a Pickup",
+                desc: "Schedule a free doorstep pickup or consultation at your convenience.",
               },
               {
-                icon: <Sparkles className="text-yellow-500 w-6 h-6" />,
-                title: "Any Occasion Works",
-                desc: "From birthdays to anniversaries — or simply to show you care.",
+                step: "02",
+                title: "We Measure & Stitch",
+                desc: "Our tailors take precise measurements and stitch your outfit with premium finishing.",
               },
               {
-                icon: <Heart className="text-red-500 w-6 h-6" />,
-                title: "Tailored With Love",
-                desc: "Because there’s no better fit than one made just for them.",
+                step: "03",
+                title: "Delivered in 48 Hours",
+                desc: "Quality-checked and delivered to your doorstep — ready to wear.",
               },
-            ].map((feature, idx) => (
+            ].map((item) => (
               <div
-                key={idx}
+                key={item.step}
                 className="p-6 bg-gray-50 rounded-2xl shadow-sm hover:shadow-md transition-all duration-300 hover:-translate-y-1"
               >
-                <div className="mb-4 w-12 h-12 rounded-full bg-gray-100 flex items-center justify-center mx-auto">
-                  {feature.icon}
+                <div className="text-3xl font-serif text-primary mb-3">
+                  {item.step}
                 </div>
-                <h3 className="text-lg font-semibold mb-2">{feature.title}</h3>
-                <p className="text-gray-600 text-sm">{feature.desc}</p>
+                <h3 className="text-lg font-semibold mb-2">{item.title}</h3>
+                <p className="text-gray-600 text-sm">{item.desc}</p>
               </div>
             ))}
           </div>
@@ -108,6 +111,5 @@ const MenPage = () => {
     </div>
   );
 };
-
 
 export default MenPage;

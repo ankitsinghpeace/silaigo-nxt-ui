@@ -156,7 +156,9 @@ const CategoriesEditor: React.FC<CategoriesEditorProps> = ({
       isActive: true,
       isVisibleOnHomePage: true,
       imageUrl: "",
+      mImageUrl: "",
       coverImageUrl: "",
+      audience: "women",
       description: "",
       label: { type: "", title: "", color: "" },
       rank: rank,
@@ -365,90 +367,107 @@ const CategoriesEditor: React.FC<CategoriesEditorProps> = ({
 
                   {isEditing && currentCategory && (
                     <>
-                      {/* Main Image Edit */}
-                      <Button
-                        className="w-full mb-3 mt-4"
-                        variant="outline"
-                        onClick={() => openImagePicker("imageUrl")}
-                        size="sm"
-                        disabled={!inventoryPermission.edit}
-                      >
-                        Edit Main Image
-                      </Button>
+                      {/* Images Section */}
+                      <div className="pt-2">
+                        <p className="text-sm font-semibold text-foreground mb-1">
+                          Images
+                        </p>
+                        <p className="text-xs text-muted-foreground mb-3">
+                          Shown on the storefront. Main = desktop, Mobile =
+                          phones, Cover = reserved.
+                        </p>
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                          {(
+                            [
+                              {
+                                field: "imageUrl",
+                                label: "Main Image",
+                                hint: "Desktop cards",
+                              },
+                              {
+                                field: "mImageUrl",
+                                label: "Mobile Image",
+                                hint: "Mobile cards",
+                              },
+                              {
+                                field: "coverImageUrl",
+                                label: "Cover Image",
+                                hint: "Reserved",
+                              },
+                            ] as const
+                          ).map(({ field, label, hint }) => (
+                            <div
+                              key={field}
+                              className="border rounded-lg p-3 flex flex-col gap-2"
+                            >
+                              <div>
+                                <p className="text-sm font-medium">{label}</p>
+                                <p className="text-xs text-muted-foreground">
+                                  {hint}
+                                </p>
+                              </div>
+                              {currentCategory[field] ? (
+                                <ImagePreview
+                                  src={currentCategory[field] as string}
+                                  alt={label}
+                                  className="h-28 w-full rounded-md"
+                                  onRemove={() =>
+                                    handleUpdate(field, "")
+                                  }
+                                />
+                              ) : (
+                                <div className="h-28 w-full rounded-md bg-muted flex items-center justify-center">
+                                  <Image className="h-8 w-8 text-muted-foreground" />
+                                </div>
+                              )}
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                className="w-full"
+                                onClick={() => openImagePicker(field)}
+                                disabled={!inventoryPermission.edit}
+                              >
+                                {currentCategory[field]
+                                  ? "Change"
+                                  : "Upload"}{" "}
+                                {label}
+                              </Button>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
 
-                      {/* Cover Image Edit */}
-                      <Button
-                        className="w-full mb-3"
-                        variant="outline"
-                        onClick={() => openImagePicker("coverImageUrl")}
-                        size="sm"
-                        disabled={!inventoryPermission.edit}
-                      >
-                        Edit Cover Image
-                      </Button>
-
-                      {/* Mobile Image Edit */}
-                      <Button
-                        className="w-full mb-3"
-                        variant="outline"
-                        onClick={() => openImagePicker("mImageUrl")}
-                        size="sm"
-                        disabled={!inventoryPermission.edit}
-                      >
-                        Edit Mobile Image
-                      </Button>
-
-                      {/* Cover Image Preview */}
-                      {currentCategory.coverImageUrl && (
-                        <ImagePreview
-                          src={currentCategory.coverImageUrl}
-                          alt="Cover Image"
-                          className="max-h-[200px] w-full rounded-md object-contain mb-4"
-                        />
-                      )}
-
-                      {/* Mobile Image Preview */}
-                      {currentCategory.mImageUrl && (
-                        <ImagePreview
-                          src={currentCategory.mImageUrl}
-                          alt="Mobile Image"
-                          className="max-h-[200px] w-full rounded-md object-contain mb-4"
-                        />
-                      )}
-
-                      {/* Name and Description inputs */}
-                      <div className="flex gap-10 my-4">
+                      {/* Name, Rank and Description */}
+                      <div className="flex flex-col sm:flex-row gap-3 my-4">
                         <Input
                           value={currentCategory.name}
                           onChange={(e) => handleUpdate("name", e.target.value)}
                           placeholder="Category Name"
                           className="flex-1"
                         />
-                      </div>
-                      <div className="flex gap-10 my-4">
                         <Input
                           value={parseFloat(currentCategory.rank.toString())}
                           onChange={(e) =>
                             handleUpdate("rank", parseFloat(e.target.value))
                           }
                           placeholder="Rank"
-                          className="flex-1"
+                          className="sm:w-28"
                           type="number"
                         />
                       </div>
-                      <div className="flex gap-10">
+                      <div className="my-4">
                         <Textarea
-                          rows={1}
+                          rows={2}
                           value={currentCategory.description}
                           onChange={(e) =>
                             handleUpdate("description", e.target.value)
                           }
                           placeholder="Description"
-                          className="flex-1 resize-none"
+                          className="w-full resize-none"
                         />
                       </div>
 
-                      <div className="flex justify-between items-center border-t pt-4 mt-4">
+                      <div className="flex flex-wrap justify-between items-center gap-3 border-t pt-4 mt-4">
                         <label className="flex items-center gap-3">
                           <Switch
                             checked={currentCategory.isActive}
@@ -464,6 +483,26 @@ const CategoriesEditor: React.FC<CategoriesEditorProps> = ({
                             }
                           />
                           <span>Show on Homepage</span>
+                        </label>
+                        <label className="flex items-center gap-2 text-sm">
+                          <span className="text-muted-foreground">Audience</span>
+                          <select
+                            className="border rounded px-2 py-1.5 text-sm bg-background"
+                            value={currentCategory.audience || "women"}
+                            onChange={(e) =>
+                              handleUpdate(
+                                "audience",
+                                e.target.value as
+                                  | "women"
+                                  | "men"
+                                  | "unisex",
+                              )
+                            }
+                          >
+                            <option value="women">Women</option>
+                            <option value="men">Men</option>
+                            <option value="unisex">Unisex</option>
+                          </select>
                         </label>
                       </div>
 

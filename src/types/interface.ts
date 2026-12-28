@@ -48,6 +48,7 @@ export interface Category {
   imageUrl: string;
   mImageUrl?: string;
   coverImageUrl: string;
+  audience?: "women" | "men" | "unisex";
   description: string;
   label?: any;
   rank: number;
