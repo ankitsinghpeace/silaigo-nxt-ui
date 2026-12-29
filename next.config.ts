@@ -1,5 +1,11 @@
 import type { NextConfig } from "next";
 
+// Backend this deployment proxies /api/* to.
+// - production Vercel project: https://silaigo-api.fly.dev
+// - dev Vercel project:        https://silaigo-api-dev.fly.dev
+const API_PROXY_TARGET =
+  process.env.API_PROXY_TARGET || "https://silaigo-api.fly.dev";
+
 const nextConfig: NextConfig = {
   typescript: {
     ignoreBuildErrors: true,
@@ -58,7 +64,7 @@ const nextConfig: NextConfig = {
     return [
       {
         source: "/api/:path*",
-        destination: "https://silaigo-api.fly.dev/:path*",
+        destination: `${API_PROXY_TARGET}/:path*`,
       },
       {
         source: "/kurti",
