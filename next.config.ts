@@ -28,6 +28,32 @@ const nextConfig: NextConfig = {
     "3bdb106f-e360-4a3e-a19a-e7172fcb87b9.cluster-5.preview.emergentcf.cloud",
   ],
 
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          {
+            key: "X-Content-Type-Options",
+            value: "nosniff",
+          },
+          {
+            key: "X-Frame-Options",
+            value: "SAMEORIGIN",
+          },
+          {
+            key: "Referrer-Policy",
+            value: "strict-origin-when-cross-origin",
+          },
+          {
+            key: "Permissions-Policy",
+            value: "camera=(), microphone=(), geolocation=()",
+          },
+        ],
+      },
+    ];
+  },
+
   async rewrites() {
     return [
       {

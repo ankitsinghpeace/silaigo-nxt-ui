@@ -7,6 +7,7 @@ import { useQuery } from "@tanstack/react-query";
 import PlaceholderImage from "../assets/custome-design-image-placeholder.svg";
 import MultiImageBookingModal from "./MultiImageBookingModal";
 import { useRouter } from "@/lib/next-router-compat";
+import { resolveCategoryId } from "@/lib/category-helpers";
 
 const categories = [
   { id: "none", label: "None" },
@@ -45,17 +46,18 @@ const DesignGrid = ({
 }: DesignGridProps) => {
   const [visibleCategory, setVisibleCategory] = useState("basic");
   const { id: catId, styleId } = useRouter().query;
+  const resolvedCatId = catId ? resolveCategoryId(String(catId)) : catId;
   const [showImagePicker, setShowImagePicker] = useState(false);
 
   const { data: designs = [], isLoading } = useQuery<Design[]>({
-    queryKey: ["customizationOptions", type, styleId, catId],
+    queryKey: ["customizationOptions", type, styleId, resolvedCatId],
     queryFn: async () => {
       let data: any[] = [];
       try {
         data = await getCustomizationMappingOptions({
           customizationType: type,
           subCategoryId: styleId,
-          categoryId: catId,
+          categoryId: resolvedCatId,
         });
       } catch (e) {
         data = [];

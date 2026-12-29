@@ -1,9 +1,10 @@
 import { createContext, useContext, useRef, useState, useEffect } from "react";
 import { useAuth } from "./AuthContext";
 import {
-  getCustomizationTypesList,
+  getCustomizationTypesForCategory,
   getSubCategoryStyleDetails,
 } from "@/services/modules/category.api";
+import { resolveCategoryId } from "@/lib/category-helpers";
 import { useQuery } from "@tanstack/react-query";
 import { generateOTP, UserRole } from "@/services/auth.api";
 import { useToast } from "@/hooks/use-toast";
@@ -126,16 +127,25 @@ const OrderFlowProvider = ({ children }: { children: React.ReactNode }) => {
   });
 
   //order flow states
-  const [page, setPage] = useState(1);
+  const [page, setPage] = useState(() => {
+    if (typeof window === "undefined") return 1;
+    const parsed = parseInt(
+      new URLSearchParams(window.location.search).get("page") || "1",
+      10,
+    );
+    return isNaN(parsed) || parsed < 1 ? 1 : parsed;
+  });
+  const resolvedCategoryId = id ? resolveCategoryId(String(id)) : undefined;
   const {
     data: customizationTypes,
     isLoading: isLoadingTypes,
     isError: isErrorTypes,
   } = useQuery<string[]>({
-    queryKey: ["customization-types"],
-    queryFn: getCustomizationTypesList,
+    queryKey: ["customization-types", resolvedCategoryId, styleId],
+    queryFn: () =>
+      getCustomizationTypesForCategory(resolvedCategoryId!, styleId as string),
     // only needed inside the customize/order flow
-    enabled: Boolean(subCatId) || Boolean(styleId),
+    enabled: Boolean(resolvedCategoryId) && Boolean(styleId),
     staleTime: 1000 * 60 * 10, // 10 minutes
   });
 
@@ -183,9 +193,30 @@ const OrderFlowProvider = ({ children }: { children: React.ReactNode }) => {
   const [singleOrderMeasurementModalOpen, setSingleOrderMeasurementModalOpen] =
     useState(false);
 
+  // Set when the user finishes OTP/profile inside the order flow — once the
+  // auth state lands we continue straight to placing the order instead of
+  // sending them back through the customization steps.
+  const resumeAfterAuthRef = useRef(false);
+
+  // Keep ?page= in sync with the wizard step (replace so Back doesn't
+  // traverse every step). Reads window.location directly because the compat
+  // router's query object can be stale.
   useEffect(() => {
-    if (user?.phone && page > customizationTypes?.length) {
-      setPage(1);
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("page") !== String(page)) {
+      params.set("page", String(page));
+      router.replace(`${router.pathname}?${params.toString()}`);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [page]);
+
+  // When login steps collapse after auth, clamp to the last customization
+  // step (Place Order) instead of resetting to the first step.
+  useEffect(() => {
+    const typesCount = customizationTypes?.length ?? 0;
+    if (user?.phone && typesCount > 0 && page > typesCount) {
+      setPage(typesCount);
     }
   }, [user, page, customizationTypes?.length]);
 
@@ -251,8 +282,10 @@ const OrderFlowProvider = ({ children }: { children: React.ReactNode }) => {
           description: "You are now logged in.",
         });
         updateLoginFlowData({ loading: false });
-        // Move to first customization step after successful login
-        setPage(3);
+        // Continue the order once the auth state propagates — the clamp
+        // effect above moves us to the last step and the resume effect
+        // places the order.
+        resumeAfterAuthRef.current = true;
       } else if (res.status && res.newUser && res.registrationToken) {
         updateLoginFlowData({
           registrationToken: res.registrationToken,
@@ -304,7 +337,7 @@ const OrderFlowProvider = ({ children }: { children: React.ReactNode }) => {
         if (schedulingCallOnly) {
           handleScheduleCallClick();
         } else {
-          setPage(3);
+          resumeAfterAuthRef.current = true;
         }
       } else {
         updateLoginFlowData({
@@ -564,6 +597,20 @@ const OrderFlowProvider = ({ children }: { children: React.ReactNode }) => {
       setOrderType("");
     }
   };
+
+  // Once auth completes inside the order flow, continue straight to placing
+  // the order (which opens the appointment scheduler on success) instead of
+  // sending the user back through steps they already completed.
+  const resumeHandledRef = useRef(false);
+  useEffect(() => {
+    if (resumeHandledRef.current || !resumeAfterAuthRef.current || !user) {
+      return;
+    }
+    resumeHandledRef.current = true;
+    resumeAfterAuthRef.current = false;
+    placeOrderWithCustomization();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user]);
 
   const handleScheduleCallClick = async () => {
     if (isPlacingOrder) return;

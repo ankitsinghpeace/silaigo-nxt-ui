@@ -200,6 +200,19 @@ export const getCustomizationTypesList = async () => {
   return res.data;
 };
 
+export const getCustomizationTypesForCategory = async (
+  categoryId: string | number,
+  subCategoryId?: string,
+) => {
+  const params = new URLSearchParams({ categoryId: String(categoryId) });
+  if (subCategoryId) params.set("subCategoryId", subCategoryId);
+  const res = await apiFetch<any>(`customizations/types?${params.toString()}`, {
+    method: "GET",
+    auth: true,
+  });
+  return res.data;
+};
+
 export const getMetaMasterDataList = async (searchParams: any) => {
   const res = await apiFetch<any>(
     `meta-master/all?${new URLSearchParams(searchParams).toString()}`,

@@ -4,6 +4,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import {
   fetchAllCategories,
   getCustomizationData,
+  getCustomizationMapping,
   fetchSubCategoryData,
 } from "@/services";
 import { generateErrorMessage } from "@/lib/helpers";
@@ -157,6 +158,12 @@ export default function CategoryPage() {
     queryFn: getCustomizationData,
   });
 
+  const { data: customizationMappings = [] } = useQuery({
+    queryKey: ["customization-mappings"],
+    queryFn: getCustomizationMapping,
+    staleTime: 5 * 60 * 1000,
+  });
+
   const { data: subCategories, isPending: loadingSubCategories } = useQuery({
     queryKey: ["subcategories", selectedCategoryId],
     queryFn: () => fetchSubCategoryData(selectedCategoryId),
@@ -166,6 +173,48 @@ export default function CategoryPage() {
   const selectedCategory = categories?.find(
     (c: any) => c.id === selectedCategoryId,
   );
+
+  // Customization types are scoped per category via the mapping config —
+  // e.g. men's categories get Collar/Cuff/Fit/Lapel while women's get
+  // Neck/Back Neck/Sleeves. Categories with no mappings show all types
+  // (legacy behaviour).
+  const categoryMappings = (customizationMappings || []).filter((m: any) =>
+    String(m.categoryId?._id ?? m.categoryId ?? "") ===
+    String(selectedCategory?._id ?? "__none__"),
+  );
+  const hasCategoryMappings = Boolean(selectedCategory) && categoryMappings.length > 0;
+
+  const isMappingApplicableToStyle = (m: any) =>
+    !selectedSubCategoryStyleId ||
+    !m.subCategoryIds?.length ||
+    m.subCategoryIds.map(String).includes(String(selectedSubCategoryStyleId));
+
+  const visibleCustomizations = (customizations || [])
+    .filter((cat: any) => {
+      if (!hasCategoryMappings) return true;
+      return categoryMappings.some(
+        (m: any) => m.customizationType === cat.type && isMappingApplicableToStyle(m),
+      );
+    })
+    .map((cat: any) => {
+      if (!hasCategoryMappings) return cat;
+      const mappedOptionIds = new Set(
+        categoryMappings
+          .filter(
+            (m: any) =>
+              m.customizationType === cat.type && isMappingApplicableToStyle(m),
+          )
+          .flatMap((m: any) => (m.optionIds || []).map(String)),
+      );
+      if (mappedOptionIds.size === 0) return cat;
+      return {
+        ...cat,
+        options: (cat.options || []).filter((o: any) =>
+          mappedOptionIds.has(String(o._id)),
+        ),
+      };
+    })
+    .sort((a: any, b: any) => a.rank - b.rank);
 
   /* ===================== HANDLERS ===================== */
 
@@ -732,6 +781,13 @@ export default function CategoryPage() {
           {/* TAB 2: FABRICS & CUSTOMIZATIONS */}
           {activeTab === "customization" && (
             <div className="space-y-6">
+              {hasCategoryMappings && (
+                <p className="text-xs text-muted-foreground">
+                  Showing tailoring options mapped to{" "}
+                  {selectedCategory?.name}. Manage mappings in Customization
+                  Mapping settings.
+                </p>
+              )}
               <div>
                 <h3 className="text-sm font-semibold mb-2">Fabric Selection *</h3>
                 <div
@@ -754,9 +810,7 @@ export default function CategoryPage() {
                 </div>
               </div>
 
-              {customizations
-                ?.sort((a: any, b: any) => a.rank - b.rank)
-                .map((cat: any) => {
+              {visibleCustomizations.map((cat: any) => {
                   const currentCatImage = categoryImages[cat.type];
                   return (
                     <div key={cat._id} className="space-y-3 pt-4 border-t">

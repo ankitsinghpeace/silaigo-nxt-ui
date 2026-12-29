@@ -112,15 +112,6 @@ const CustomizationPage = () => {
   const { user } = useAuth();
  const router = useRouter();
   const searchParams = router.query;
-  const setSearchParams = (params: Record<string, string>) => {
-    router.push({
-      pathname: router.pathname,
-      query: {
-        ...router.query,
-        ...params,
-      },
-    });
-  };
   const { id: catId, styleId } = useRouter().query;
   // only for mobile
   const [showSidebar, setShowSidebar] = useState(false);
@@ -156,18 +147,32 @@ const CustomizationPage = () => {
     setShowScheduler(true);
   };
 
+  // Sync FROM the URL only when the ?page= value actually changes — the
+  // compat router returns a new query object every render, so depending on
+  // the object itself snapped the wizard back to a stale step.
+  const pageParam = (searchParams as Record<string, string>)?.page;
   useEffect(() => {
-    const pageParam = (searchParams as Record<string, string>)?.page || "1";
-    setPage(parseInt(pageParam, 10) || 1);
-  }, [searchParams, setPage]);
+    const parsed = parseInt(pageParam || "1", 10) || 1;
+    setPage((prev) => (prev === parsed ? prev : parsed));
+  }, [pageParam]);
+
+  // Keep the wizard inside bounds when the applicable steps change
+  // (e.g. login steps collapsing after auth, or category-scoped types).
+  useEffect(() => {
+    if (customizationSteps.length > 0 && page > customizationSteps.length) {
+      setPage(customizationSteps.length);
+    }
+  }, [customizationSteps.length, page]);
 
   const handlePageMove = (direction: number) => {
+    if (customizationSteps.length === 0) return;
+
     let newPage = page + direction;
 
     if (newPage < 1) {
       return;
     } else if (newPage > customizationSteps.length) {
-      newPage = 3;
+      newPage = customizationSteps.length;
     }
     if (NOT_LOGGED_IN_STEPS.includes(currentStepType)) {
       if (direction === 1) {
@@ -189,7 +194,6 @@ const CustomizationPage = () => {
     }
 
     setPage(newPage);
-    setSearchParams({ page: newPage.toString() });
   };
   
   const handleLoginStepClick = () => {
@@ -222,6 +226,10 @@ const CustomizationPage = () => {
       }
     }
 
+    if (customizationSteps.length === 0) {
+      return "Place Order";
+    }
+
     return page === customizationSteps.length ? "Place Order" : "Next";
   };
 
@@ -237,9 +245,22 @@ const CustomizationPage = () => {
     if (user && selectedCustomizations.length > 0) {
       return false;
     }
+
+    return false;
   };
 
   const handleButtonClick = () => {
+    if (customizationSteps.length === 0) {
+      if (user) {
+        if (isMobile) {
+          setShowSidebar(true);
+        } else {
+          placeOrderWithCustomization();
+        }
+      }
+      return;
+    }
+
     if (NOT_LOGGED_IN_STEPS.includes(currentStepType)) {
       handleLoginStepClick();
     } else if (
@@ -316,6 +337,17 @@ const CustomizationPage = () => {
                         uploadedImages={uplaodedImageUrls}
                       />
                     )}
+                  {customizationSteps.length === 0 && user && (
+                    <div className="w-full flex flex-col items-center justify-center py-12 px-4 text-center">
+                      <h3 className="text-lg font-semibold text-gray-800 mb-2">
+                        No tailoring options for this style
+                      </h3>
+                      <p className="text-sm text-gray-500 max-w-md">
+                        This style doesn't have any customization steps. Review
+                        your order summary and place your order.
+                      </p>
+                    </div>
+                  )}
                   {NOT_LOGGED_IN_STEPS.includes(currentStepType) && (
                     <div className="w-full flex flex-col items-center justify-center py-12 px-4 overflow-auto">
                       {renderLoginStep()}

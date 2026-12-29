@@ -362,10 +362,10 @@ const OrderSummary = ({
       {/* Mobile Layout */}
       <div className="md:hidden">
         {/* Floating Cart Button */}
-        <div className="fixed top-1 right-3 z-99">
+        <div className="fixed top-1 right-3 z-[999]">
           <Button
             onClick={() => setShowSidebar(true)}
-            className="relative z-99 rounded-full bg-white shadow-lg  focus:bg-primary/10 transition-colors p-2 w-12 h-12 flex items-center justify-center"
+            className="relative z-10 rounded-full bg-white shadow-lg  focus:bg-primary/10 transition-colors p-2 w-12 h-12 flex items-center justify-center"
             variant="ghost"
             aria-label="Open cart"
           >
