@@ -198,19 +198,6 @@ const OrderFlowProvider = ({ children }: { children: React.ReactNode }) => {
   // sending them back through the customization steps.
   const resumeAfterAuthRef = useRef(false);
 
-  // Keep ?page= in sync with the wizard step (replace so Back doesn't
-  // traverse every step). Reads window.location directly because the compat
-  // router's query object can be stale.
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    const params = new URLSearchParams(window.location.search);
-    if (params.get("page") !== String(page)) {
-      params.set("page", String(page));
-      router.replace(`${router.pathname}?${params.toString()}`);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [page]);
-
   // When login steps collapse after auth, clamp to the last customization
   // step (Place Order) instead of resetting to the first step.
   useEffect(() => {

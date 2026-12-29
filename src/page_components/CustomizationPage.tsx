@@ -110,9 +110,6 @@ const CustomizationPage = () => {
 
   const [isMobile, setIsMobile] = useState(false);
   const { user } = useAuth();
- const router = useRouter();
-  const searchParams = router.query;
-  const { id: catId, styleId } = useRouter().query;
   // only for mobile
   const [showSidebar, setShowSidebar] = useState(false);
 
@@ -146,15 +143,6 @@ const CustomizationPage = () => {
   const handleOrderPlaced = () => {
     setShowScheduler(true);
   };
-
-  // Sync FROM the URL only when the ?page= value actually changes — the
-  // compat router returns a new query object every render, so depending on
-  // the object itself snapped the wizard back to a stale step.
-  const pageParam = (searchParams as Record<string, string>)?.page;
-  useEffect(() => {
-    const parsed = parseInt(pageParam || "1", 10) || 1;
-    setPage((prev) => (prev === parsed ? prev : parsed));
-  }, [pageParam]);
 
   // Keep the wizard inside bounds when the applicable steps change
   // (e.g. login steps collapsing after auth, or category-scoped types).
